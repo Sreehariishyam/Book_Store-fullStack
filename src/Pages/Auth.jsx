@@ -1,10 +1,35 @@
+import { useFormik } from 'formik'
 import React, { useState } from 'react'
 import { FaEye, FaEyeSlash, FaUser } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
+import * as Yup from 'yup'
+import { registerApi } from '../services/allApi'
 
 function Auth({insideRegister}) {
 
 const [togglePasswordType,setTogglePasswordType] = useState(false)
+
+const formik = useFormik({
+  initialValues:{
+    username:"",
+    email:"",
+    password:""
+  },
+  validationSchema:Yup.object({
+    username:Yup.string().min(3,"Must Be Atleast 3 Characters").required("required"),
+    email:Yup.string().email("Invalid Email").required("required"),
+    password:Yup.string().required("required")
+  }),
+  onSubmit:(values)=>{
+    console.log(values);
+    handleRegister(values)
+  }
+})
+
+const handleRegister = async(userData)=>{
+  const result = registerApi(userData)
+  console.log(result);
+}
 
   return (
     <div className='w-full min-h-screen flex justify-center items-center bg-[url(/landing.png)] bg-cover bg-center text-white'>
@@ -15,17 +40,21 @@ const [togglePasswordType,setTogglePasswordType] = useState(false)
             <FaUser className='text-3xl'/>
           </div>
           <h1 className='text-2xl'>{insideRegister ? "Register" : "Login"}</h1>
-          <form className='my-5 w-full'>
+          <form onSubmit={formik.handleSubmit} className='my-5 w-full'>
             {/*Username  */}
             {
               insideRegister &&
-              <input type="text" placeholder='Username' className='bg-white text-black p-2 my-5 w-full rounded' />
+              <>
+                <input name='username' value={formik.values.username} onChange={formik.handleChange} type="text" placeholder='Username' className='bg-white text-black p-2 my-5 w-full rounded' />
+                <div className='text-yellow-400 text-xs mb-4'>{formik.errors.username}</div>
+              </>
             }
             {/* Email */}
-            <input type="email" placeholder='E-mail' className='bg-white text-black p-2 mb-5 w-full rounded' />
+            <input name='email' value={formik.values.email} onChange={formik.handleChange}  type="email" placeholder='E-mail' className='bg-white text-black p-2 mb-5 w-full rounded' />
+            <div className='text-yellow-400 text-xs mb-4'>{formik.errors.email}</div>
             {/* Password */}
             <div className='flex items-center'>
-              <input type={togglePasswordType ? "text":"password"} placeholder='Password' className='bg-white text-black p-2 mb-5 w-full rounded'/>
+              <input name='password' value={formik.values.password} onChange={formik.handleChange}  type={togglePasswordType ? "text":"password"} placeholder='Password' className='bg-white text-black p-2 mb-5 w-full rounded'/>
               {
                 togglePasswordType ?
                 <FaEyeSlash onClick={()=>setTogglePasswordType(!togglePasswordType)} className='text-gray-500 cusor-pointer' style={{marginLeft:'-25px', marginTop:'-20px'}}/>
@@ -33,6 +62,7 @@ const [togglePasswordType,setTogglePasswordType] = useState(false)
                 <FaEye onClick={()=>setTogglePasswordType(!togglePasswordType)} className='text-gray-500 cusor-pointer' style={{marginLeft:'-25px', marginTop:'-20px'}}/>
               }
             </div>   
+            <div className='text-yellow-400 text-xs mb-4'>{formik.errors.password}</div>
            {/* Forgot password */}
            <div className='flex justify-between'>
             <p className='text-xs text-orange-300'>*Never share your password with others.</p>
@@ -45,7 +75,7 @@ const [togglePasswordType,setTogglePasswordType] = useState(false)
            <div className='my-5 text-center'>
             {
               insideRegister ?
-              <button className='bg-green-800 w-full p-2 rounded'>Register</button>
+              <button type='submit' className='bg-green-800 w-full p-2 rounded'>Register</button>
               :
               <button className='bg-green-800 w-full p-2 rounded'>Login</button>
             }
