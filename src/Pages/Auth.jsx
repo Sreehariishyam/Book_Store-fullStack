@@ -1,13 +1,16 @@
 import { useFormik } from 'formik'
 import React, { useState } from 'react'
 import { FaEye, FaEyeSlash, FaUser } from 'react-icons/fa'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
 import { registerApi } from '../services/allApi'
+import { ToastContainer, toast } from 'react-toastify';
 
 function Auth({insideRegister}) {
 
 const [togglePasswordType,setTogglePasswordType] = useState(false)
+
+const navigate = useNavigate()
 
 const formik = useFormik({
   initialValues:{
@@ -20,15 +23,26 @@ const formik = useFormik({
     email:Yup.string().email("Invalid Email").required("required"),
     password:Yup.string().required("required")
   }),
-  onSubmit:(values)=>{
+  onSubmit:(values,resetForm)=>{
     console.log(values);
-    handleRegister(values)
+    if(insideRegister){
+      handleRegister(values)
+    }else{
+      console.log("Login API call");
+    }
+    resetForm()
   }
 })
 
 const handleRegister = async(userData)=>{
-  const result = registerApi(userData)
+  const result = await registerApi(userData)
   console.log(result);
+  if(result.status==201){
+    toast.success("Register Successfull..Please Login")
+  }else{
+    toast.error(result.response)
+  }
+  navigate('/login')
 }
 
   return (
@@ -102,6 +116,7 @@ const handleRegister = async(userData)=>{
           </form>
         </div>
       </div>
+      <ToastContainer position='top-center' theme='colored' autoClose={3000}/>
     </div>
   )
 }

@@ -20,14 +20,12 @@ axiosInstance.interceptors.response.use(
             } else if (status === 404) {
                 console.log("API or resourse not found");
             } else if (status === 500) {
-                console.log("Server error");
+                console.log("Server error");             
+            } else if (error.request) {
+                return error.request
             } else {
-                console.log("HTTP Error", status);
+                console.log("Error", error.message);
             }
-        } else if (error.request) {
-            console.log("No response from server");
-        } else {
-            console.log("Error", error.message);
         }
         return Promise.reject(error)
     }
