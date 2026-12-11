@@ -3,8 +3,9 @@ import React, { useState } from 'react'
 import { FaEye, FaEyeSlash, FaUser } from 'react-icons/fa'
 import { Link, useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
-import { registerApi } from '../services/allApi'
+import { loginApi, registerApi } from '../services/allApi'
 import { ToastContainer, toast } from 'react-toastify';
+import { GoogleLogin } from '@react-oauth/google';
 
 function Auth({insideRegister}) {
 
@@ -14,7 +15,7 @@ const navigate = useNavigate()
 
 const formik = useFormik({
   initialValues:{
-    username:"",
+    username:"Demo",
     email:"",
     password:""
   },
@@ -23,16 +24,36 @@ const formik = useFormik({
     email:Yup.string().email("Invalid Email").required("required"),
     password:Yup.string().required("required")
   }),
-  onSubmit:(values,resetForm)=>{
+  onSubmit:(values,{resetForm})=>{
     console.log(values);
     if(insideRegister){
       handleRegister(values)
     }else{
       console.log("Login API call");
+      handleLogin(values)
     }
     resetForm()
   }
 })
+
+const handleLogin = async(userData)=>{
+  const result = await loginApi(userData)
+  console.log(result);
+  if(result.status==200){
+    toast.success("Login Successfull")
+    sessionStorage.setItem("token",result.data.token)
+    sessionStorage.setItem("users",JSON.stringify(result.data.user))
+    setTimeout(() => {
+      if(result.data.user.role=='admin'){
+      navigate('/admin')
+    }else{
+      navigate('/')
+    }
+    }, 2500);
+  }else{
+    toast.error(result.response)
+  }
+}
 
 const handleRegister = async(userData)=>{
   const result = await registerApi(userData)
@@ -91,7 +112,7 @@ const handleRegister = async(userData)=>{
               insideRegister ?
               <button type='submit' className='bg-green-800 w-full p-2 rounded'>Register</button>
               :
-              <button className='bg-green-800 w-full p-2 rounded'>Login</button>
+              <button type='submit' className='bg-green-800 w-full p-2 rounded'>Login</button>
             }
            </div>
            {/* Google Authentication in Login page*/}
@@ -100,7 +121,14 @@ const handleRegister = async(userData)=>{
               <div>
                 <p>------------------------------or------------------------------</p>
                 <div className='flex justify-center items-center w-full mt-2'>
-                  Google Authentication
+                  <GoogleLogin
+                    onSuccess={credentialResponse => {
+                      console.log(credentialResponse);
+                    }}
+                    onError={() => {
+                      console.log('Login Failed');
+                    }}
+                  />
                 </div>
               </div>
             }
