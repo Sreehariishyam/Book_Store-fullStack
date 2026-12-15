@@ -3,9 +3,10 @@ import React, { useState } from 'react'
 import { FaEye, FaEyeSlash, FaUser } from 'react-icons/fa'
 import { Link, useNavigate } from 'react-router-dom'
 import * as Yup from 'yup'
-import { loginApi, registerApi } from '../services/allApi'
+import { googleLoginApi, loginApi, registerApi } from '../services/allApi'
 import { ToastContainer, toast } from 'react-toastify';
 import { GoogleLogin } from '@react-oauth/google';
+import { jwtDecode } from "jwt-decode";
 
 function Auth({insideRegister}) {
 
@@ -66,6 +67,28 @@ const handleRegister = async(userData)=>{
   navigate('/login')
 }
 
+const handleGoogleLogin = async(credentialResponse)=>{
+  console.log(credentialResponse);
+
+  const {email,name,picture} = jwtDecode(credentialResponse.credential)
+    console.log(email,name,picture);
+
+    // Api call
+    const result = await googleLoginApi({username:name,email,picture,password:"googlePassword"})
+    if(result.status==200){
+      toast.success("Login Successfull")
+      sessionStorage.setItem("token",result.data.token)
+      sessionStorage.setItem("user",JSON.stringify(result.data.user))
+      setTimeout(() => {
+        if(result.data.user.role=='admin'){
+        navigate('/admin')
+      }else{
+        navigate('/')
+      }
+      }, 2500);
+    }
+}
+
   return (
     <div className='w-full min-h-screen flex justify-center items-center bg-[url(/landing.png)] bg-cover bg-center text-white'>
       <div className='p-10'>
@@ -123,7 +146,7 @@ const handleRegister = async(userData)=>{
                 <div className='flex justify-center items-center w-full mt-2'>
                   <GoogleLogin
                     onSuccess={credentialResponse => {
-                      console.log(credentialResponse);
+                      handleGoogleLogin(credentialResponse)
                     }}
                     onError={() => {
                       console.log('Login Failed');

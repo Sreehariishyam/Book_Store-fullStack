@@ -1,10 +1,23 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FaBars, FaFacebookSquare, FaInstagram, FaTwitter, FaUser } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
 
 function Header() {
 
 const [toggle,setToggle] = useState(false)
+
+const [dp,setDp] = useState("")  // store profile picture
+
+const [token,setToken] = useState("")
+
+useEffect(()=>{
+  if(sessionStorage.getItem("token") && sessionStorage.getItem("user")){
+    const userToken = sessionStorage.getItem("token")
+    const user = JSON.parse(sessionStorage.getItem("user"))
+    setDp(user.picture)
+    setToken(userToken)
+  }
+},[token])
 
   return (
     <>
