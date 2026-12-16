@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { FaBars, FaFacebookSquare, FaInstagram, FaTwitter, FaUser } from 'react-icons/fa'
+import { FaBars, FaFacebookSquare, FaInstagram, FaPowerOff, FaTwitter, FaUser } from 'react-icons/fa'
+import { FaGear } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
 
 function Header() {
@@ -10,14 +11,22 @@ const [dp,setDp] = useState("")  // store profile picture
 
 const [token,setToken] = useState("")
 
+const [dropDown,setDropDown] = useState(false)
+
+const [userId,setUserId] = useState("")
+
 useEffect(()=>{
-  if(sessionStorage.getItem("token") && sessionStorage.getItem("user")){
+  if(sessionStorage.getItem("token") && sessionStorage.getItem("users")){
     const userToken = sessionStorage.getItem("token")
-    const user = JSON.parse(sessionStorage.getItem("user"))
-    setDp(user.picture)
+    const user = JSON.parse(sessionStorage.getItem("users"))
+    setDp(user?.picture)
+   
     setToken(userToken)
+
+    setUserId(user?._id)
   }
 },[token])
+console.log(token);
 
   return (
     <>
@@ -37,7 +46,27 @@ useEffect(()=>{
           <FaInstagram/>
           <FaTwitter className='mx-2'/>
           <FaFacebookSquare/>
-          <Link to={'/login'} className='flex justify-center items-center ms-5 border rounded px-3 py-2 hover:bg-black hover:text-white'><FaUser className='me-1'/>Login</Link>
+          {
+            !token ?
+            <Link to={'/login'} className='flex justify-center items-center ms-5 border rounded px-3 py-2 hover:bg-black hover:text-white'><FaUser className='me-1'/>Login</Link>
+            :
+            <div>
+              {/* profile icon */}
+              <button onClick={()=>setDropDown(!dropDown)} className='shadow-sm rounded hover:bg-gray-100 ms-1 p-1'>
+                <img width={'35px'} height={'35px'} style={{borderRadius:'50%'}} src={dp==""?"https://png.pngtree.com/png-vector/20231019/ourmid/pngtree-user-profile-avatar-png-image_10211467.png":dp} alt="profile icon" />
+              </button>
+              {/* dropdown menu */}
+              {
+                dropDown &&
+                <div className='bg-white absolute right-0 z-10 w-40 p-2 shadow rounded mt-2 ring-1 ring-black/9'>
+                {/* Profile Link */}
+                <Link to={`/profile/${userId}`} className='flex items-center text-gray-600 text-sm px-3 py-2'><FaGear className='me-2'/>Profile</Link>
+                {/* Logout Button */}
+                <button className='flex items-center text-gray-600 text-sm px-3 py-2'><FaPowerOff className='me-2'/>Logout</button>
+              </div>
+              }
+            </div>
+          }
         </div>
       </div>
        {/* Navigation part */}
@@ -45,7 +74,27 @@ useEffect(()=>{
           {/* Menu & login at small screen */}
           <div className='flex justify-between items-center text-2xl md:hidden'>
             <button onClick={()=>setToggle(!toggle)}><FaBars/></button>
+           {
+            !token ?
             <Link to={'/login'} className='flex justify-center items-center ms-5 border rounded px-3 py-2 hover:bg-black hover:text-white'><FaUser className='me-1'/>Login</Link>
+            :
+            <div>
+              {/* profile icon */}
+              <button onClick={()=>setDropDown(!dropDown)} className='shadow-sm rounded hover:bg-gray-100 ms-1 p-1'>
+                <img width={'35px'} height={'35px'} style={{borderRadius:'50%'}} src={dp==""?"https://png.pngtree.com/png-vector/20231019/ourmid/pngtree-user-profile-avatar-png-image_10211467.png":dp} alt="profile icon" />
+              </button>
+              {/* dropdown menu */}
+              {
+                dropDown &&
+                <div className='bg-white absolute right-0 z-10 w-40 p-2 shadow rounded mt-2 ring-1 ring-black/9'>
+                {/* Profile Link */}
+                <Link to={`/profile/${userId}`} className='flex items-center text-gray-600 text-sm px-3 py-2'><FaGear className='me-2'/>Profile</Link>
+                {/* Logout Button */}
+                <button className='flex items-center text-gray-600 text-sm px-3 py-2'><FaPowerOff className='me-2'/>Logout</button>
+              </div>
+              }
+            </div>
+          }
           </div>
           <ul className={toggle? 'flex flex-col':'md:flex hidden'}>
             <li><Link to={'/'} className='md:mx-4'>HOME</Link></li>
