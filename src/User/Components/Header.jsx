@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { FaBars, FaFacebookSquare, FaInstagram, FaPowerOff, FaTwitter, FaUser } from 'react-icons/fa'
 import { FaGear } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
+import axiosInstance from '../../API/axiosInstance'
 
 function Header() {
 
@@ -53,7 +54,7 @@ console.log(token);
             <div>
               {/* profile icon */}
               <button onClick={()=>setDropDown(!dropDown)} className='shadow-sm rounded hover:bg-gray-100 ms-1 p-1'>
-                <img width={'35px'} height={'35px'} style={{borderRadius:'50%'}} src={dp==""?"https://png.pngtree.com/png-vector/20231019/ourmid/pngtree-user-profile-avatar-png-image_10211467.png":dp} alt="profile icon" />
+                <img width={'35px'} height={'35px'} style={{borderRadius:'50%'}} src={dp==""?"https://png.pngtree.com/png-vector/20231019/ourmid/pngtree-user-profile-avatar-png-image_10211467.png":dp.startsWith("https://lh3.googleusercontent.com")?dp:`${axiosInstance.defaults.baseURL}/uploads/${dp}`} alt="profile icon" />
               </button>
               {/* dropdown menu */}
               {
@@ -81,7 +82,7 @@ console.log(token);
             <div>
               {/* profile icon */}
               <button onClick={()=>setDropDown(!dropDown)} className='shadow-sm rounded hover:bg-gray-100 ms-1 p-1'>
-                <img width={'35px'} height={'35px'} style={{borderRadius:'50%'}} src={dp==""?"https://png.pngtree.com/png-vector/20231019/ourmid/pngtree-user-profile-avatar-png-image_10211467.png":dp} alt="profile icon" />
+                <img width={'35px'} height={'35px'} style={{borderRadius:'50%'}} src={dp==""?"https://png.pngtree.com/png-vector/20231019/ourmid/pngtree-user-profile-avatar-png-image_10211467.png":dp.startsWith("https://lh3.googleusercontent.com")?dp:`${axiosInstance.defaults.baseURL}/uploads/${dp}`} alt="profile icon" />
               </button>
               {/* dropdown menu */}
               {
